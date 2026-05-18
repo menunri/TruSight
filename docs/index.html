@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruSight Prototype</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+
+  <!-- Local CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+  <div class="w-full max-w-sm h-screen bg-transparent rounded-3xl overflow-hidden flex flex-col">
+    <div class="flex-1 relative">
+
+      <!-- === Welcome Screen === -->
+      <div id="welcome-screen" class="absolute inset-0 p-4 flex flex-col justify-between" style="background: linear-gradient(180deg,#c8e9ff, #b1c3ff);">
+        <div class="flex justify-between items-center text-gray-700">
+          <div class="space-x-2">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <div class="flex-grow flex flex-col items-center justify-center text-center">
+          <div class="relative w-40 h-40 flex items-center justify-center mb-6">
+            <div class="absolute w-full h-full border-8 border-dashed border-indigo-300 rounded-full animate-spin-slow"></div>
+            <i class="fa-solid fa-magnifying-glass text-indigo-600 text-5xl z-10"></i>
+            <i class="fa-solid fa-circle-check text-green-500 text-[25px] absolute top-2 left-2"></i>
+            <i class="fa-solid fa-circle-xmark text-red-500 text-[25px] absolute top-2 right-2"></i>
+            <i class="fa-solid fa-shield text-blue-500 text-[25px] absolute bottom-2 left-2"></i>
+            <i class="fa-solid fa-dollar-sign text-yellow-500 text-[25px] absolute bottom-2 right-2"></i>
+          </div>
+
+          <h1 class="text-2xl font-bold text-indigo-800 mb-2">Welcome to TruSight!</h1>
+          <p class="text-gray-600 max-w-xs text-sm">A tool designed to analyze texts and emails for signs of phishing.</p>
+        </div>
+
+        <button id="get-started-btn" class="w-full text-white font-semibold py-3 px-4 rounded-2xl shadow-lg hover:bg-indigo-700 transition-all duration-300 flex items-center justify-center text-base" style="background: linear-gradient(90deg,#6427ff, #7429ff, #8544ff, #9d6afb);">
+          Click to get started!
+          <i class="fa-solid fa-arrow-right-long ml-2"></i>
+        </button>
+      </div>
+
+      <!-- === Dashboard Screen === -->
+      <div id="dashboard-screen" class="absolute inset-0 p-4 flex-col hidden">
+        <div class="flex justify-between items-center text-gray-700 mb-4">
+          <div class="flex items-center">
+            <img src="../assets/icon.png" alt="TruSight Logo" class="w-6 h-6 mr-1 rounded-2xl">
+            <span class="font-semibold text-lg text-indigo-600">TruSight</span>
+          </div>
+          <button id="settings-btn" class="p-3 rounded-xl hover:bg-gray-100" title="TruSight Assistant">
+            <i class="fa-solid fa-circle-info text-xl bg-gradient-to-r from-[#6427ff] via-[#8544ff] to-[#9d6afb] bg-clip-text text-transparent"></i>
+          </button>
+
+                  <!-- 🟢 Floating Chat Hint -->
+        <div id="chat-hint" class="absolute top-4 right-4 flex items-center space-x-2 animate-bounce">
+          <div class="bg-[linear-gradient(90deg,#6427ff,#7429ff,#8544ff,#9d6afb)] text-white text-xs px-3 py-1 rounded-full shadow-md">
+           <i class="fa-solid fa-comments"></i> Need help? Tap here!
+          </div>
+         
+        </div>
+
+        </div>
+
+        <div class="flex w-full bg-gray-100 rounded-2xl p-1 mb-4">
+          <button data-tab="url" class="tab-btn flex-1 py-2 px-2 rounded-2xl text-sm font-medium text-white bg-[linear-gradient(90deg,#6427ff,#7429ff,#8544ff,#9d6afb)]" >Scan URL</button>
+          <button data-tab="sms" class="tab-btn flex-1 py-2 px-2 rounded-2xl text-sm font-medium text-gray-600">Scan SMS</button>
+          <button data-tab="email" class="tab-btn flex-1 py-2 px-2 rounded-2xl text-sm font-medium text-gray-600">Scan Email</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto">
+          <!-- URL Tab -->
+          <div id="url-tab" class="tab-content flex flex-col">
+            <h2 class="text-lg font-semibold text-indigo-800 mb-2">Check a Suspicious Link</h2>
+            <p class="text-gray-600 mb-4 text-sm">Paste a URL below to see if it's a known phishing link.</p>
+            <input id="url-input" type="text" placeholder="https://example.com" class="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+            <button id="scan-url-btn" class="w-full bg-[linear-gradient(90deg,#6427ff,#7429ff,#8544ff,#9d6afb)] text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:bg-indigo-700 transition-all duration-300 text-sm">Scan URL</button>
+            <div id="url-result" class="mt-4 p-3 rounded-lg hidden text-sm"></div>
+          </div>
+
+          <!-- SMS Tab -->
+          <div id="sms-tab" class="tab-content flex-col hidden">
+            <h2 class="text-lg font-semibold text-indigo-800 mb-2">Analyze a Suspicious Message</h2>
+            <p class="text-gray-600 mb-4 text-sm">Paste the content of an SMS or message to check for scam patterns.</p>
+            <textarea id="sms-input" rows="5" placeholder="e.g., URGENT: Your bank account is locked..." class="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm"></textarea>
+            <button id="scan-sms-btn" class="w-full bg-[linear-gradient(90deg,#6427ff,#7429ff,#8544ff,#9d6afb)] text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:bg-indigo-700 transition-all duration-300 text-sm">Scan Message</button>
+            <div id="sms-result" class="mt-4 p-3 rounded-lg hidden text-sm"></div>
+          </div>
+
+          <!-- Email Tab -->
+          <div id="email-tab" class="tab-content flex-col hidden">
+            <h2 class="text-lg font-semibold text-indigo-800 mb-2">Analyze a Suspicious Email</h2>
+            <p class="text-gray-600 mb-4 text-sm">Paste the content of an email to check for scam patterns.</p>
+            <textarea rows="6" placeholder="Paste email body here..." class="w-full p-3 border border-gray-300 rounded-lg mb-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm"></textarea>
+            <button class="w-full bg-[linear-gradient(90deg,#6427ff,#7429ff,#8544ff,#9d6afb)] text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-all duration-300 text-sm">Scan Email</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- === Chatbot Assistant Screen === -->
+      <div id="chatbot-screen" class="absolute inset-0 p-4 flex-col hidden">
+        <div class="flex justify-between items-center text-gray-700 mb-4">
+          <button id="back-btn" class="p-2 rounded-full hover:bg-gray-100">
+            <i class="fa-solid fa-arrow-left text-gray-600"></i>
+          </button>
+          <h2 class="text-lg text-indigo-600 font-semibold">TruSight Assistant</h2>
+          <div class="w-6"></div>
+        </div>
+
+        <div id="chat-box" class="flex-1 overflow-y-auto bg-[rgb(224, 242, 254)] p-3 rounded-lg border border-gray-200 mb-3" ></div>
+
+        <div class="flex items-center space-x-2">
+          <input id="chat-input" type="text" placeholder="Ask about scams, phishing, etc..." class="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+          <button id="chat-send-btn" class="bg-[linear-gradient(90deg,#6427ff,#7429ff,#8544ff,#9d6afb)] text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all duration-300 text-sm">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
